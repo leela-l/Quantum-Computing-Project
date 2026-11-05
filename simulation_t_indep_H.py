@@ -58,7 +58,7 @@ fig, (ax1, ax2) = plt.subplots(2,1, figsize=(10,5), sharex=True)
 
 psi_t0 = np.array([evolve(H(0), psi0, t) for t in times])
 
-# numerical results at V = 0
+# numerical results at V = 0, Delta = 0
 P00_numeric = np.abs(psi_t0[:, 0])**2
 Pbell_numeric = bell_fidelity(psi_t0)
 
@@ -88,3 +88,28 @@ ax2.set_xlabel("Time (µs)")
 ax1.set_ylabel(r"$P_{|00\rangle}$")
 ax2.set_ylabel(r"$P_{|\psi^+\rangle}$")
 plt.show()
+
+# analytic results at V = 0, Delta = 0
+P00_analytic = np.cos(Omega * times)**4
+Pbell_analytic = 0.5 * np.sin(2 * Omega * times)**2
+
+
+# residuals
+res00 = P00_numeric - P00_analytic
+resbell = Pbell_numeric - Pbell_analytic
+
+
+fig2, (ax5, ax4) = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+ax5.scatter(times * 1e6, res00, color="b", s = 2)
+ax4.scatter(times * 1e6, resbell, color="g", s = 2)
+
+
+ax4.set_ylabel(r"Residual $P_{|\psi^+\rangle}$")
+ax4.set_xlabel("Time (µs)")
+ax4.set_xlim(0, 1)
+ax5.set_xlim(0, 1)
+plt.show()
+
+
+print("max abs(residual) (00):  ", np.max(np.abs(res00)))
+print("max abs(residual) (Bell):", np.max(np.abs(resbell)))
