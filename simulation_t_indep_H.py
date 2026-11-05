@@ -1,10 +1,12 @@
 import numpy as np
 from numpy.linalg import eigh
 import matplotlib.pyplot as plt
+from scipy import constants
 #Initial code to solve 1D t-indep shcrodinger
 
 
 def H(V):
+    """Returns the H matrix given parameter V"""
     H_matrix= hbar * np.array([
         [2*Delta,                   Omega*np.exp(-1j*Phi_L),    Omega*np.exp(-1j*Phi_L),      0                          ],
         [Omega*np.exp(1j*Phi_L),    0,                          0,                            Omega*np.exp(-1j*Phi_L)    ],
@@ -14,9 +16,9 @@ def H(V):
     return H_matrix
 
     
-def evolve(H, psi0, t):
+def evolve(H_matrix, psi0, t):
     """Returns state vector at time t"""
-    eigvals, R_dagger = eigh(H)
+    eigvals, R_dagger = eigh(H_matrix)
     #eigenvecs aka R_dagger is a 4x4 mat whose columns are the eigenvectors
 
     D = np.diag(np.exp(-1j * eigvals * t / hbar)) # diagonal matrix with
@@ -27,11 +29,12 @@ def evolve(H, psi0, t):
 
 
 def bell_fidelity(psi):
-    return np.abs(psi_t @ bell_state.conj())**2
+    """Returns Bell Fildelity"""
+    return np.abs(psi @ bell_state.conj())**2
 
 
-#placeholder values for now (change to real val)
-hbar = 1
+#placeholder values for now (change to real vals)
+hbar = constants.hbar
 Omega = np.pi*10**6
 Delta = 0
 Phi_L = 1
@@ -39,7 +42,7 @@ Phi_L = 1
 psi0 = np.array([1, 0, 0, 0], dtype=complex) #initial state in |00>
 bell_state = np.array([0, 1, 1, 0], dtype=complex) / np.sqrt(2)   # (|01> + |10>)/sqrt2
 
-V_max = 40*Omega
+V_max = Omega*50
 V_values = np.linspace(0, V_max, 500)
 #range of V's to show spread
 
@@ -52,9 +55,16 @@ times = np.linspace(0, 10**-6, steps)
 # PLOT
 fig, (ax1, ax2) = plt.subplots(2,1, figsize=(10,5), sharex=True)
 
-psi_t = np.array([evolve(H(0), psi0, t) for t in times])
-ax1.plot(times*1e6, np.abs(psi_t[:, 0])**2, color="c", lw = 2)
-ax2.plot(times*1e6, bell_fidelity(psi_t), color="c", lw = 2)
+
+psi_t0 = np.array([evolve(H(0), psi0, t) for t in times])
+
+# numerical results at V = 0
+P00_numeric = np.abs(psi_t0[:, 0])**2
+Pbell_numeric = bell_fidelity(psi_t0)
+
+
+ax1.plot(times*1e6, P00_numeric, color="c", lw = 2)
+ax2.plot(times*1e6, Pbell_numeric, color="c", lw = 2) 
 
 
 
@@ -76,5 +86,5 @@ ax2.set_ylim(0, 1)
 
 ax2.set_xlabel("Time (µs)")
 ax1.set_ylabel(r"$P_{|00\rangle}$")
-ax2.set_ylabel(r"$/psi^+$")
+ax2.set_ylabel(r"$P_{|\psi^+\rangle}$")
 plt.show()
