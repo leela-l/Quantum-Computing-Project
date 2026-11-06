@@ -7,7 +7,7 @@ from scipy import constants
 
 def H(V):
     """Returns the H matrix given parameter V"""
-    H_matrix= hbar * np.array([
+    H_matrix= hbar * 0.5 * np.array([
         [2*Delta,                   Omega*np.exp(-1j*Phi_L),    Omega*np.exp(-1j*Phi_L),      0                          ],
         [Omega*np.exp(1j*Phi_L),    0,                          0,                            Omega*np.exp(-1j*Phi_L)    ],
         [Omega*np.exp(1j*Phi_L),    0,                          0,                            Omega*np.exp(-1j*Phi_L)    ],
@@ -21,7 +21,7 @@ def evolve(H_matrix, psi0, t):
     eigvals, R_dagger = eigh(H_matrix)
     #eigenvecs aka R_dagger is a 4x4 mat whose columns are the eigenvectors
 
-    D = np.diag(np.exp(-1j * eigvals * t / hbar)) # diagonal matrix with
+    D = np.diag(np.exp(-1j * eigvals * t / hbar)) # diagonal matrix
     R = R_dagger.conj().T #rows = conjugated eigenvectors
     
     # See notes for why this convention taken
@@ -35,7 +35,7 @@ def bell_fidelity(psi):
 
 #placeholder values for now (change to real vals)
 hbar = constants.hbar
-Omega = np.pi*10**6
+Omega = 2*np.pi*10**6
 Delta = 0
 Phi_L = 1
 
@@ -90,8 +90,8 @@ ax2.set_ylabel(r"$P_{|\psi^+\rangle}$")
 plt.show()
 
 # analytic results at V = 0, Delta = 0
-P00_analytic = np.cos(Omega * times)**4
-Pbell_analytic = 0.5 * np.sin(2 * Omega * times)**2
+P00_analytic = (0.5 + 0.5*np.cos(Omega * times))**2
+Pbell_analytic = 0.5 * np.sin(Omega * times)**2
 
 
 # residuals
@@ -105,6 +105,7 @@ ax4.scatter(times * 1e6, resbell, color="g", s = 2)
 
 
 ax4.set_ylabel(r"Residual $P_{|\psi^+\rangle}$")
+ax4.set_ylabel(r"Residual $P_{|00\rangle}$")
 ax4.set_xlabel("Time (µs)")
 ax4.set_xlim(0, 1)
 ax5.set_xlim(0, 1)
