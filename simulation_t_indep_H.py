@@ -52,8 +52,11 @@ steps = 200
 times = np.linspace(0, 10**-6, steps)
 
 
-# PLOT
-fig, (ax1, ax2) = plt.subplots(2,1, figsize=(10,5), sharex=True)
+# Plot P00
+fig, (ax1_p00, ax2_p00) = plt.subplots(2,1, figsize=(10,5), sharex=True)
+
+# Plot Bell
+fig2, (ax1_pbell, ax2_pbell) = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
 
 
 psi_t0 = np.array([evolve(H(0), psi0, t) for t in times])
@@ -63,8 +66,8 @@ P00_numeric = np.abs(psi_t0[:, 0])**2
 Pbell_numeric = bell_fidelity(psi_t0)
 
 
-ax1.plot(times*1e6, P00_numeric, color="c", lw = 2)
-ax2.plot(times*1e6, Pbell_numeric, color="c", lw = 2) 
+ax1_p00.plot(times*1e6, P00_numeric, color="c", lw = 2)
+ax1_pbell.plot(times*1e6, Pbell_numeric, color="c", lw = 2) 
 
 
 
@@ -74,20 +77,20 @@ for V in V_values[1:]:
     #Scale time axis *1e6
     #abs**2 is probability
     alpha = 0.05 + 0.95 * (V / V_max) #colour gets darker for larger V
-    ax1.plot(times*1e6, np.abs(psi_t[:, 0])**2, color="mediumvioletred", alpha = alpha, lw=1)
-    ax2.plot(times*1e6, bell_fidelity(psi_t), color="mediumvioletred", alpha = alpha, lw=1)
+    ax1_p00.plot(times*1e6, np.abs(psi_t[:, 0])**2, color="mediumvioletred", alpha = alpha, lw=1)
+    ax1_pbell.plot(times*1e6, bell_fidelity(psi_t), color="mediumvioletred", alpha = alpha, lw=1)
 
 
 
-ax1.set_xlim(0, 1)
-ax1.set_ylim(0, 1)
-ax2.set_xlim(0, 1)
-ax2.set_ylim(0, 1)
+ax1_p00.set_xlim(0, 1)
+ax1_p00.set_ylim(0, 1)
+ax1_pbell.set_xlim(0, 1)
+ax1_pbell.set_ylim(0, 1)
 
-ax2.set_xlabel("Time (µs)")
-ax1.set_ylabel(r"$P_{|00\rangle}$")
-ax2.set_ylabel(r"$P_{|\psi^+\rangle}$")
-plt.show()
+ax2_p00.set_xlabel("Time (µs)")
+ax2_pbell.set_xlabel("Time (µs)")
+ax1_p00.set_ylabel(r"$P_{|00\rangle}$")
+ax1_pbell.set_ylabel(r"$P_{|\psi^+\rangle}$")
 
 # analytic results at V = 0, Delta = 0
 P00_analytic = (0.5 + 0.5*np.cos(Omega * times))**2
@@ -99,16 +102,12 @@ res00 = P00_numeric - P00_analytic
 resbell = Pbell_numeric - Pbell_analytic
 
 
-fig2, (ax5, ax4) = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
-ax5.scatter(times * 1e6, res00, color="b", s = 2)
-ax4.scatter(times * 1e6, resbell, color="g", s = 2)
+ax2_p00.scatter(times * 1e6, res00, color="b", s = 2)
+ax2_pbell.scatter(times * 1e6, resbell, color="g", s = 2)
 
 
-ax4.set_ylabel(r"Residual $P_{|\psi^+\rangle}$")
-ax4.set_ylabel(r"Residual $P_{|00\rangle}$")
-ax4.set_xlabel("Time (µs)")
-ax4.set_xlim(0, 1)
-ax5.set_xlim(0, 1)
+ax2_pbell.set_ylabel(r"Residual $P_{|\psi^+\rangle}$")
+ax2_p00.set_ylabel(r"Residual $P_{|00\rangle}$")
 plt.show()
 
 
