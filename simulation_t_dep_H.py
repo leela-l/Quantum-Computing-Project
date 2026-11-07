@@ -7,18 +7,18 @@ from scipy import constants
 
 def Delta(t):
     t_max = 10**(-6)
-    delta_max = np.pi*50*10**6 #used just pi for now as that is what worked for previous calcs
+    delta_max = 2*np.pi*50*10**6 #used just pi for now as that is what worked for previous calcs
     return 8*delta_max*((t-t_max/2)/t_max)**3
 
 
 def Omega(delta):
-    return np.pi * 1e6 + 0 * delta
+    return 2*np.pi * 1e6 + 0 * delta
 
 
 def H(V, t):
     delta = Delta(t)
     omega = Omega(delta)
-    H_matrix= hbar * np.array([
+    H_matrix= 0.5*hbar * np.array([
         [2*delta,                   omega*np.exp(-1j*Phi_L),    omega*np.exp(-1j*Phi_L),      0                          ],
         [omega*np.exp(1j*Phi_L),    0,                          0,                            omega*np.exp(-1j*Phi_L)    ],
         [omega*np.exp(1j*Phi_L),    0,                          0,                            omega*np.exp(-1j*Phi_L)    ],
@@ -53,7 +53,7 @@ def bell_fidelity(psi_t):
 
 
 
-Omega0= np.pi*10**6
+Omega0= 2*np.pi*10**6
 Delta0 = 0
 Phi_L = 1
 hbar = constants.hbar
@@ -82,11 +82,10 @@ psi_t = evolve(times, 0)
 #initial state plot for V = 0
 ax1.plot(times*1e6, np.abs(psi_t[:, 0])**2, color="c", lw = 2)
 ax2.plot(times*1e6, bell_fidelity(psi_t), color="c", lw = 2)
-ax3.set_ylabel(r"$\Delta / \pi$ (MHz)")
+ax3.set_ylabel(r"$\Delta / 2\pi$ (MHz)")
 
 delta_vals = np.array([Delta(t) for t in times])
-print(delta_vals)
-ax3. plot(times*1e6, delta_vals/(np.pi*10**6))
+ax3. plot(times*1e6, delta_vals/(np.pi*10**6)) # again its pi not 2pi
 
 
 for V in V_values[1:]:
