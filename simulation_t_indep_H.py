@@ -53,10 +53,10 @@ times = np.linspace(0, 10**-6, steps)
 
 
 # Plot P00
-fig, (ax1_p00, ax2_p00) = plt.subplots(2,1, figsize=(10,5), sharex=True)
+fig, (ax1_p00, ax2_p00, ax3_p00) = plt.subplots(3,1, figsize=(10,5), sharex=True, height_ratios=(3,1,1))
 
 # Plot Bell
-fig2, (ax1_pbell, ax2_pbell) = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+fig2, (ax1_pbell, ax2_pbell, ax3_pbell) = plt.subplots(3, 1, figsize=(10, 5), sharex=True, height_ratios=(3,1,1))
 
 
 psi_t0 = np.array([evolve(H(0), psi0, t) for t in times])
@@ -87,8 +87,7 @@ ax1_p00.set_ylim(0, 1)
 ax1_pbell.set_xlim(0, 1)
 ax1_pbell.set_ylim(0, 1)
 
-ax2_p00.set_xlabel("Time (µs)")
-ax2_pbell.set_xlabel("Time (µs)")
+
 ax1_p00.set_ylabel(r"$P_{|00\rangle}$")
 ax1_pbell.set_ylabel(r"$P_{|\psi^+\rangle}$")
 
@@ -101,15 +100,47 @@ Pbell_analytic = 0.5 * np.sin(Omega * times)**2
 res00 = P00_numeric - P00_analytic
 resbell = Pbell_numeric - Pbell_analytic
 
+eps = 1e-3 * np.max(np.abs(P00_analytic))
+
+# fractional residuals
+frac_res00 = res00/ np.sqrt(np.mean(Pbell_analytic**2))
+frac_resbell = resbell/ np.sqrt(np.mean(Pbell_analytic**2))
+
+max_err = np.max(np.abs(res00))                    # worst-case absolute error
+rms_err = np.sqrt(np.mean(res00**2))               # typical error
+rel_L2  = np.linalg.norm(res00) / np.linalg.norm(P00_analytic) 
+
+print(max_err)
+
 
 ax2_p00.scatter(times * 1e6, res00, color="b", s = 2)
 ax2_pbell.scatter(times * 1e6, resbell, color="g", s = 2)
 
-
 ax2_pbell.set_ylabel(r"Residual $P_{|\psi^+\rangle}$")
 ax2_p00.set_ylabel(r"Residual $P_{|00\rangle}$")
-plt.show()
+
+
+
+ax3_p00.scatter(times * 1e6, frac_res00, color="b", s = 2)
+ax3_pbell.scatter(times * 1e6, frac_resbell, color="b", s = 2)
+
+ax3_pbell.set_ylabel(r"Fractional residual $P_{|\psi^+\rangle}$")
+ax3_p00.set_ylabel(r"Fractional residual $P_{|00\rangle}$")
+
+
+
+ax3_p00.set_xlabel("Time (µs)")
+ax3_pbell.set_xlabel("Time (µs)")
 
 
 print("max abs(residual) (00):  ", np.max(np.abs(res00)))
 print("max abs(residual) (Bell):", np.max(np.abs(resbell)))
+
+print("max rms(residual) (00):  ", np.sqrt(np.mean(res00**2)))
+print("max rms(residual) (Bell):", np.sqrt(np.mean(resbell**2)))
+
+print("max relative err(residual) (00):  ", np.linalg.norm(res00) / np.linalg.norm(P00_analytic))
+print("max relative err(residual) (Bell):", np.linalg.norm(resbell) / np.linalg.norm(Pbell_analytic))
+
+
+plt.show()
