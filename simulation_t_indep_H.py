@@ -93,7 +93,7 @@ ax1_p00.plot(times*1e6, P00_numeric, color="#00c2d6", lw = 2)
 ax1_pbell.plot(times*1e6, Pbell_numeric, color="#00c2d6", lw = 2) 
 fidelities = []
 
-V_large =  Omega*1000
+V_large =  Omega*10000
 psi_t_big_v = np.array([evolve(H(V_large), psi0, t) for t in times])
 
 P00_numeric_big_v = np.abs(psi_t_big_v[:, 0])**2
@@ -181,6 +181,57 @@ print("max abs(residual) large V (Bell):", np.max(np.abs(resbell_big_v)))
 
 print("rms(residual) large V (00):  ", np.sqrt(np.mean(res00_big_v**2)))
 print("rms(residual) large V (Bell):", np.sqrt(np.mean(resbell_big_v**2)))
+
+
+def pct_err(num, ref):
+    return 100 * abs(num - ref) / abs(ref)
+
+def peak_errors(label, y_num, y_an):
+    i_n, i_a = np.argmax(y_num), np.argmax(y_an)
+    print(f"{label} peak:  F error = {pct_err(y_num[i_n], y_an[i_a]):.3e} %,  "
+          f"time error = {pct_err(times[i_n], times[i_a]):.3e} %")
+
+def trough_errors(label, y_num, y_an):
+    i_n, i_a = np.argmin(y_num), np.argmin(y_an)
+    print(f"{label} min:   abs value error = {abs(y_num[i_n] - y_an[i_a]):.3e},  "
+          f"time error = {pct_err(times[i_n], times[i_a]):.3e} %")
+
+print("V = 0")
+peak_errors("Bell F", Pbell_numeric, Pbell_analytic)
+trough_errors("P00", P00_numeric, P00_analytic)
+
+print("Large V")
+peak_errors("Bell F", Pbell_numeric_big_v, Pbell_analytic_big_v)
+trough_errors("P00", P00_numeric_big_v, P00_analytic_big_v)
+
+t_bell_0   = np.pi / (2 * Omega)          # V = 0, Bell F max   (0.25 µs)
+t_p00_0    = np.pi / Omega                # V = 0, P00 min      (0.5 µs)
+t_big      = np.pi / (np.sqrt(2) * Omega) # large V, both       (~0.354 µs)
+
+t_bell_num0  = times[np.argmax(Pbell_numeric)]
+t_p00_num0   = times[np.argmin(P00_numeric)]
+t_bell_numB  = times[np.argmax(Pbell_numeric_big_v)]
+t_p00_numB   = times[np.argmin(P00_numeric_big_v)]
+
+print("V = 0")
+print(f"Bell F peak time error: {pct_err(t_bell_num0, t_bell_0):.3f} %")
+print(f"P00 min time error:     {pct_err(t_p00_num0, t_p00_0):.3f} %")
+print("Large V")
+print(f"Bell F peak time error: {pct_err(t_bell_numB, t_big):.3f} %")
+print(f"P00 min time error:     {pct_err(t_p00_numB, t_big):.3f} %")
+
+
+print("V = 0")
+print(f"Bell F peak time: {t_bell_num0*1e6:.4f} µs")
+print(f"P00 min time:     {t_p00_num0*1e6:.4f} µs")
+
+print("Large V")
+print(f"Bell F peak time: {t_bell_numB*1e6:.4f} µs")
+print(f"P00 min time:     {t_p00_numB*1e6:.4f} µs")
+
+print(f"Expected: V=0 Bell {np.pi/(2*Omega)*1e6:.4f} µs, "
+      f"V=0 P00 {np.pi/Omega*1e6:.4f} µs, "
+      f"large V {np.pi/(np.sqrt(2)*Omega)*1e6:.4f} µs")
 
 plt.show()
 
