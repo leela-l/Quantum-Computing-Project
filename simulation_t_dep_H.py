@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 from scipy import constants
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import Normalize
 #Initial code to solve 1D t-indep shcrodinger
 
 
@@ -182,30 +181,50 @@ cbar.set_label("V")
 
 
 
-psi_Vmax = psi_t
-
 P00_V0,   Pb_V0   = np.abs(psi_V0[:, 0])**2,   bell_fidelity(psi_V0)
-P00_Vmax, Pb_Vmax = np.abs(psi_Vmax[:, 0])**2, bell_fidelity(psi_Vmax)
 
-def first_time(mask):
-    """First time (in us) where the condition is true, else nan."""
-    return times[np.argmax(mask)]*1e6 if mask.any() else np.nan
 
-# onset: first time P00 drops below 0.99, or Pbell rises above 0.01
-print("P00 onset (V=0):    ", first_time(P00_V0   < 0.99), "us")
-print("P00 onset (V=Vmax): ", first_time(P00_Vmax < 0.99), "us")
-print("Bell onset (V=0):   ", first_time(Pb_V0    > 0.01), "us")
-print("Bell onset (V=Vmax):", first_time(Pb_Vmax  > 0.01), "us")
 
-# predicted time when |Delta| = sqrt(2)*Omega (Delta = 400*Omega*x^3, x = (t-0.5us)/1us)
-x = (np.sqrt(2)/400)**(1/3)
-print("Predicted entry to |Delta| = sqrt2*Omega:", (0.5 - x)*1, "us")   # about 0.348 us
+t_onset = times[np.argmax(P00_V0 < 0.99)]
+print("Onset (P00<0.99):", t_onset*1e6, "us, Delta/Omega =", Delta(t_onset)/Omega0)
 
-# final values at t = 1 us
-print(f"Final P00:  V=0 -> {P00_V0[-1]:.4f},  V=50Omega -> {P00_Vmax[-1]:.4f}")
-print(f"Final Pbell: V=0 -> {Pb_V0[-1]:.4f},  V=50Omega -> {Pb_Vmax[-1]:.4f}")
-print(f"Final P11 at V=50Omega: {np.abs(psi_Vmax[-1,3])**2:.4f}")
-print(f"Min P00 over sweep: V=0 -> {P00_V0.min():.4f}, V=50Omega -> {P00_Vmax.min():.4f}")
+print("Delta = 0 at 0.5 us")
+print("P00 min time  V=0   :", times[np.argmin(P00_V0)]*1e6, "us")
+
+def pct_err(num, ref):
+    return 100 * abs(num - ref) / abs(ref)
+
+
+P00_numeric = np.abs(psi_static[:, 0])**2
+Pbell_numeric = bell_fidelity(psi_static)
+
+t_bell_0   = np.pi / (2 * Omega0)          # V = 0, Bell F max   (0.25 µs)
+t_p00_0    = np.pi / Omega0  
+
+t_bell_num0  = times[np.argmax(Pbell_numeric)]
+t_p00_num0   = times[np.argmin(P00_numeric)]
+
+print("V = 0")
+print(f"Bell F peak time error: {pct_err(t_bell_num0, t_bell_0):.3f} %")
+print(f"P00 min time error:     {pct_err(t_p00_num0, t_p00_0):.3f} %")
+
+print("V = 0")
+print(f"Bell F peak time: {t_bell_num0*1e6:.4f} µs")
+print(f"P00 min time:     {t_p00_num0*1e6:.4f} µs")
+
+
+P00_an = np.load("P00_tindep_an.npy")
+Pbell_an = np.load("Pbell_tindep_an.npy")
+
+def pct_err(num, ref):
+    return 100 * abs(num - ref) / abs(ref)
+
+m = times <= 0.5e-6                       # first peak only
+i_n = np.argmax(Pbell_numeric[m]);  i_a = np.argmax(Pbell_an[m])
+print("Δ=0 validation")
+print(f"F peak error:    {pct_err(Pbell_numeric[m][i_n], Pbell_an[m][i_a]):.2e} %")
+print(f"F peak time err: {pct_err(times[m][i_n], times[m][i_a]):.2e} %")
+print(f"P00 min abs err: {abs(P00_numeric.min() - P00_an.min()):.2e}")
 
 
 plt.show()
